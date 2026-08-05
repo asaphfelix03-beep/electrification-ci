@@ -196,10 +196,10 @@ Quelle donnée ouverte de votre pays mériterait ce type de regard ?
 
 > Le dépôt complet — code Python, requêtes SQL commentées, 29 tests de qualité,
 > méthodologie et limites assumées :
-> https://github.com/asaphfelix02-gif/electrification-ci
+> https://github.com/asaphfelix03-beep/electrification-ci
 >
 > Le tableau de bord interactif :
-> https://asaphfelix02-gif.github.io/electrification-ci/dashboard/
+> https://asaphfelix03-beep.github.io/electrification-ci/dashboard/
 
 ---
 

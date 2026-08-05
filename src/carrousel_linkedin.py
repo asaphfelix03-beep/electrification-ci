@@ -30,7 +30,7 @@ OUT = BASE / "carrousel_linkedin_electrification_ci.pdf"
 K = json.loads((BASE / "data" / "processed" / "indicateurs_cles.json").read_text(encoding="utf-8"))
 TABLE = pd.read_csv(BASE / "data" / "processed" / "table_analytique_abonnes_ci.csv")
 
-DEPOT = "github.com/asaphfelix02-gif/electrification-ci"
+DEPOT = "github.com/asaphfelix03-beep/electrification-ci"
 COUVERTURE_RESEAU_2023 = 88          # communication publique du MMPE
 SCENARIOS = pd.read_csv(BASE / "data" / "processed" / "scenarios_acces_universel.csv")
 
