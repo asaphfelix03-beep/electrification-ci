@@ -1,0 +1,950 @@
+<!--
+  Gabarit du tableau de bord — les données sont injectées par
+  src/build_dashboard.py à la place du marqueur /*__DONNEES__*/null.
+  Ne pas éditer dashboard/index.html directement : il est régénéré.
+-->
+<style>
+  :root {
+    color-scheme: light;
+    --plane:        #F2F2EF;
+    --surface:      #FBF9F5;
+    --surface-2:    #F6F4EF;
+    --ink:          #141A20;
+    --ink-2:        #4E5A63;
+    --ink-muted:    #7C878E;
+    --rule:         #E3E2DC;
+    --grid:         #E7E6E0;
+    --series-1:     #0F7BA8;   /* abonnement classique / série unique */
+    --series-2:     #C2810F;   /* PEPT */
+    --series-1-wash: rgba(15,123,168,0.10);
+    --series-2-wash: rgba(194,129,15,0.10);
+    --focus:        #0F7BA8;
+    --shadow:       0 1px 2px rgba(20,26,32,0.05), 0 8px 24px -16px rgba(20,26,32,0.28);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --plane:        #0D1116;
+      --surface:      #141A20;
+      --surface-2:    #1A222A;
+      --ink:          #EEF1F3;
+      --ink-2:        #B4BFC7;
+      --ink-muted:    #8996A0;
+      --rule:         #26313A;
+      --grid:         #232D36;
+      --series-1:     #2E9AC8;
+      --series-2:     #C08419;
+      --series-1-wash: rgba(46,154,200,0.12);
+      --series-2-wash: rgba(192,132,25,0.12);
+      --focus:        #2E9AC8;
+      --shadow:       0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -16px rgba(0,0,0,0.8);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --plane:        #0D1116;
+    --surface:      #141A20;
+    --surface-2:    #1A222A;
+    --ink:          #EEF1F3;
+    --ink-2:        #B4BFC7;
+    --ink-muted:    #8996A0;
+    --rule:         #26313A;
+    --grid:         #232D36;
+    --series-1:     #2E9AC8;
+    --series-2:     #C08419;
+    --series-1-wash: rgba(46,154,200,0.12);
+    --series-2-wash: rgba(192,132,25,0.12);
+    --focus:        #2E9AC8;
+    --shadow:       0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -16px rgba(0,0,0,0.8);
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+
+  .tb {
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, monospace;
+    background: var(--plane);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0;
+    padding: clamp(1.25rem, 4vw, 3.5rem) clamp(1rem, 4vw, 2rem) 4rem;
+  }
+  .tb__inner { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 2.5rem; }
+
+  /* ---------- En-tête ---------- */
+  .tb__eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--series-1);
+    margin: 0 0 0.9rem;
+  }
+  .tb h1 {
+    font-size: clamp(1.9rem, 5vw, 2.9rem);
+    line-height: 1.12;
+    letter-spacing: -0.022em;
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+    text-wrap: balance;
+    max-width: 20ch;
+  }
+  .tb__chapeau { font-size: 1.05rem; color: var(--ink-2); margin: 0; max-width: 62ch; }
+  .tb__source {
+    font-family: var(--mono); font-size: 0.76rem; color: var(--ink-muted);
+    margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--rule);
+    max-width: 70ch;
+  }
+  .tb__source a { color: inherit; text-underline-offset: 3px; }
+
+  /* ---------- Chiffre principal + tuiles ---------- */
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1rem; align-items: stretch;
+  }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
+  .carte {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 4px; padding: 1.4rem 1.5rem; box-shadow: var(--shadow);
+  }
+  .hero__figure { display: flex; flex-direction: column; justify-content: center; gap: 0.35rem; }
+  .hero__valeur {
+    font-size: clamp(2.6rem, 8vw, 4rem); font-weight: 700; line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .hero__libelle { color: var(--ink-2); font-size: 0.95rem; }
+  .hero__delta { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted); }
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+  .tuile__label {
+    font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-muted); margin: 0 0 0.45rem; font-weight: 600;
+  }
+  .tuile__valeur { font-size: 1.85rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+  .tuile__note { font-size: 0.82rem; color: var(--ink-2); margin-top: 0.3rem; }
+
+  /* ---------- Sections ---------- */
+  .bloc { display: flex; flex-direction: column; gap: 0.9rem; }
+  .bloc__question {
+    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-muted); margin: 0;
+  }
+  .bloc h2 {
+    font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 650; letter-spacing: -0.015em;
+    margin: 0; text-wrap: balance; max-width: 34ch;
+  }
+  .bloc__lecture { margin: 0; color: var(--ink-2); max-width: 68ch; font-size: 0.95rem; }
+  .bloc__lecture strong { color: var(--ink); font-weight: 620; }
+
+  figure.graphe { margin: 0; background: var(--surface); border: 1px solid var(--rule);
+                  border-radius: 4px; padding: 1.25rem 1.25rem 1rem; box-shadow: var(--shadow); }
+  .graphe__tete { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem;
+                  align-items: baseline; justify-content: space-between; margin-bottom: 0.5rem; }
+  .graphe__titre { font-size: 0.95rem; font-weight: 620; margin: 0; }
+  .graphe__unite { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-muted); }
+
+  .legende { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: 0.15rem 0 0.6rem;
+             font-size: 0.82rem; color: var(--ink-2); }
+  .legende span { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .puce { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+  .puce--ligne { width: 16px; height: 3px; border-radius: 2px; }
+
+  .toile { position: relative; }
+  .toile svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  .infobulle {
+    position: absolute; pointer-events: none; opacity: 0; transform: translate(-50%, -120%);
+    background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
+    border-radius: 3px; padding: 0.5rem 0.65rem; font-size: 0.8rem; line-height: 1.45;
+    box-shadow: var(--shadow); white-space: nowrap; z-index: 5;
+    transition: opacity 120ms ease;
+  }
+  .infobulle[data-visible="true"] { opacity: 1; }
+  .infobulle b { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .infobulle .cle { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+  /* Chrome SVG */
+  .axe { font-family: var(--mono); font-size: 11px; fill: var(--ink-muted);
+         font-variant-numeric: tabular-nums; }
+  .grille { stroke: var(--grid); stroke-width: 1; }
+  .socle { stroke: var(--rule); stroke-width: 1; }
+  .etiq { font-size: 12px; font-weight: 600; fill: var(--ink); }
+  .etiq--faible { font-size: 11px; font-weight: 500; fill: var(--ink-muted); }
+  .repere { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .viseur { stroke: var(--ink-muted); stroke-width: 1; opacity: 0; }
+  .s1 { fill: var(--series-1); } .s2 { fill: var(--series-2); }
+  .s1-l { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .s2-l { fill: none; stroke: var(--series-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .s1-w { fill: var(--series-1-wash); }
+  .anneau { stroke: var(--surface); stroke-width: 2; }
+
+  /* Contrôles */
+  .controle { display: inline-flex; gap: 2px; background: var(--surface-2);
+              border: 1px solid var(--rule); border-radius: 3px; padding: 2px; }
+  .controle button {
+    font: inherit; font-size: 0.78rem; font-family: var(--mono); letter-spacing: 0.02em;
+    border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
+    padding: 0.25rem 0.6rem; border-radius: 2px;
+  }
+  .controle button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600;
+                                          box-shadow: 0 1px 2px rgba(20,26,32,0.10); }
+  .controle button:focus-visible, details.tableau summary:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px;
+  }
+
+  /* Table de secours */
+  details.tableau { margin-top: 0.85rem; border-top: 1px solid var(--rule); padding-top: 0.6rem; }
+  details.tableau summary {
+    cursor: pointer; font-size: 0.8rem; color: var(--ink-2); font-family: var(--mono);
+    letter-spacing: 0.02em; list-style: none; display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  details.tableau summary::-webkit-details-marker { display: none; }
+  details.tableau summary::before { content: "▸"; font-size: 0.7rem; }
+  details.tableau[open] summary::before { content: "▾"; }
+  .tableau__defile { overflow-x: auto; margin-top: 0.7rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+  th, td { text-align: right; padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--ink-muted); font-weight: 600; font-size: 0.74rem;
+             text-transform: uppercase; letter-spacing: 0.04em; }
+  tbody td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  tbody td:first-child { font-family: var(--sans); }
+
+  /* Pied */
+  .pied { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  .pied h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
+             color: var(--ink-muted); margin: 0 0 0.6rem; }
+  .pied ul { margin: 0; padding-left: 1.1rem; color: var(--ink-2); font-size: 0.88rem; }
+  .pied li { margin-bottom: 0.4rem; }
+  .pied li::marker { color: var(--ink-muted); }
+  .signature { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-muted);
+               border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  .signature a { color: var(--series-1); text-underline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+</style>
+
+<div class="tb">
+<div class="tb__inner">
+
+  <header>
+    <p class="tb__eyebrow">Données ouvertes · data.gouv.ci</p>
+    <h1>63 ans d'électrification en Côte d'Ivoire</h1>
+    <p class="tb__chapeau">
+      Ce que 19 lignes de données publiques disent réellement de l'accès à l'électricité —
+      et les trois décisions méthodologiques sans lesquelles elles diraient n'importe quoi.
+    </p>
+    <p class="tb__source">
+      Source : Ministère des Mines, du Pétrole et de l'Énergie (data.gouv.ci), Licence Ouverte v2.0 ·
+      Dénominateurs démographiques : INS, RGPH 2014 et 2021 ·
+      Tous les chiffres de cette page sont extraits automatiquement de la base analytique du dépôt.
+    </p>
+  </header>
+
+  <section class="hero">
+    <div class="carte hero__figure">
+      <div class="hero__valeur" id="hero-valeur">—</div>
+      <div class="hero__libelle">abonnés à l'électricité en 2023</div>
+      <div class="hero__delta" id="hero-delta">—</div>
+    </div>
+    <div class="tuiles">
+      <div class="carte">
+        <p class="tuile__label">Rythme 2023</p>
+        <div class="tuile__valeur" id="kpi-rythme">—</div>
+        <p class="tuile__note">nouveaux abonnements dans l'année — record de la série</p>
+      </div>
+      <div class="carte">
+        <p class="tuile__label">Part du PEPT</p>
+        <div class="tuile__valeur" id="kpi-pept">—</div>
+        <p class="tuile__note">du parc en 2023, contre 1,5 % en 2014</p>
+      </div>
+      <div class="carte">
+        <p class="tuile__label">Pénétration</p>
+        <div class="tuile__valeur" id="kpi-penetration">—</div>
+        <p class="tuile__note">des ménages abonnés, pour 88 % de couverture réseau annoncée</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 ------------------------------------------------------------- -->
+  <section class="bloc">
+    <p class="bloc__question">Question 1 — la croissance est-elle régulière ?</p>
+    <h2>Une courbe qui change de nature en 2014</h2>
+    <figure class="graphe">
+      <div class="graphe__tete">
+        <p class="graphe__titre">Abonnés à l'électricité, 1960-2023</p>
+        <div class="controle" role="group" aria-label="Échelle de l'axe vertical">
+          <button type="button" data-echelle="lin" aria-pressed="true">Linéaire</button>
+          <button type="button" data-echelle="log" aria-pressed="false">Logarithmique</button>
+        </div>
+      </div>
+      <div class="toile" id="toile-trajectoire">
+        <svg id="g-trajectoire" viewBox="0 0 880 380" role="img"
+             aria-label="Évolution du nombre d'abonnés à l'électricité de 1960 à 2023"></svg>
+        <div class="infobulle" id="ib-trajectoire"></div>
+      </div>
+      <figcaption class="bloc__lecture" style="margin-top:0.7rem">
+        En échelle logarithmique, une droite signifie un taux de croissance constant :
+        les ruptures de pente deviennent lisibles.
+      </figcaption>
+      <details class="tableau"><summary>Voir les données</summary>
+        <div class="tableau__defile" id="t-trajectoire"></div>
+      </details>
+    </figure>
+    <p class="bloc__lecture">
+      Le taux de croissance annuel moyen sur 63 ans s'établit à <strong>+9,5 %/an</strong>.
+      C'est exactement le type de moyenne qui trompe : elle agrège trois régimes distincts.
+    </p>
+  </section>
+
+  <!-- 2 ------------------------------------------------------------- -->
+  <section class="bloc">
+    <h2>Trois régimes, pas une tendance unique</h2>
+    <figure class="graphe">
+      <div class="graphe__tete">
+        <p class="graphe__titre">Taux de croissance annuel moyen par période</p>
+        <span class="graphe__unite">% par an</span>
+      </div>
+      <div class="toile" id="toile-regimes">
+        <svg id="g-regimes" viewBox="0 0 880 260" role="img"
+             aria-label="Taux de croissance annuel moyen par période"></svg>
+        <div class="infobulle" id="ib-regimes"></div>
+      </div>
+      <details class="tableau"><summary>Voir les données</summary>
+        <div class="tableau__defile" id="t-regimes"></div>
+      </details>
+    </figure>
+    <p class="bloc__lecture">
+      Équipement initial rapide après l'indépendance, deux décennies de croissance ralentie,
+      puis une réaccélération nette à partir de 2014. Comparer des périodes de longueurs
+      différentes n'est possible qu'en taux annualisé — le pas de temps de la source est
+      décennal jusqu'en 2010, puis annuel.
+    </p>
+  </section>
+
+  <!-- 3 ------------------------------------------------------------- -->
+  <section class="bloc">
+    <p class="bloc__question">Question 2 — d'où vient la croissance récente ?</p>
+    <h2>Le PEPT pèse 43 % du parc en 2023, contre 1,5 % en 2014</h2>
+    <figure class="graphe">
+      <div class="graphe__tete">
+        <p class="graphe__titre">Composition du parc d'abonnés, 2013-2023</p>
+        <span class="graphe__unite">millions d'abonnés</span>
+      </div>
+      <div class="legende">
+        <span><i class="puce" style="background:var(--series-1)"></i>Abonnement classique</span>
+        <span><i class="puce" style="background:var(--series-2)"></i>PEPT — Programme Électricité Pour Tous</span>
+      </div>
+      <div class="toile" id="toile-composition">
+        <svg id="g-composition" viewBox="0 0 880 340" role="img"
+             aria-label="Composition du parc d'abonnés entre abonnement classique et PEPT, 2013-2023"></svg>
+        <div class="infobulle" id="ib-composition"></div>
+      </div>
+      <details class="tableau"><summary>Voir les données</summary>
+        <div class="tableau__defile" id="t-composition"></div>
+      </details>
+    </figure>
+    <p class="bloc__lecture">
+      Sur les <strong>+2,73 millions d'abonnés</strong> gagnés depuis 2014, 1,72 million relèvent
+      du PEPT, soit <strong>63 % de la croissance</strong>. Le segment classique progresse pourtant
+      de 78 % sur la même période : le programme s'ajoute à une dynamique de fond, il ne s'y
+      substitue pas.
+    </p>
+  </section>
+
+  <!-- 4 ------------------------------------------------------------- -->
+  <section class="bloc">
+    <h2>Plus d'abonnés ajoutés en 10 ans qu'en 53 ans</h2>
+    <figure class="graphe">
+      <div class="graphe__tete">
+        <p class="graphe__titre">Nouveaux abonnements par an, 2011-2023</p>
+        <span class="graphe__unite">abonnés nets ajoutés dans l'année</span>
+      </div>
+      <div class="legende">
+        <span><i class="puce" style="background:var(--series-1)"></i>Avant le PEPT (2011-2013)</span>
+        <span><i class="puce" style="background:var(--series-2)"></i>Depuis le PEPT (2014-2023)</span>
+      </div>
+      <div class="toile" id="toile-rythme">
+        <svg id="g-rythme" viewBox="0 0 880 320" role="img"
+             aria-label="Nouveaux abonnements par an de 2011 à 2023"></svg>
+        <div class="infobulle" id="ib-rythme"></div>
+      </div>
+      <details class="tableau"><summary>Voir les données</summary>
+        <div class="tableau__defile" id="t-rythme"></div>
+      </details>
+    </figure>
+    <p class="bloc__lecture">
+      1960-2013 : +1,21 million d'abonnés, soit ≈ 22 800 par an.
+      2014-2023 : +2,82 millions, soit ≈ 282 500 par an.
+    </p>
+  </section>
+
+  <!-- 5 ------------------------------------------------------------- -->
+  <section class="bloc">
+    <p class="bloc__question">Question 3 — 4 millions d'abonnés, c'est beaucoup ?</p>
+    <h2>Avoir le réseau devant chez soi n'est pas être abonné</h2>
+    <figure class="graphe">
+      <div class="graphe__tete">
+        <p class="graphe__titre">Part des ménages abonnés</p>
+        <span class="graphe__unite">% des ménages</span>
+      </div>
+      <div class="toile" id="toile-penetration">
+        <svg id="g-penetration" viewBox="0 0 880 300" role="img"
+             aria-label="Taux de pénétration de l'électricité rapporté aux ménages"></svg>
+        <div class="infobulle" id="ib-penetration"></div>
+      </div>
+      <details class="tableau"><summary>Voir les données</summary>
+        <div class="tableau__defile" id="t-penetration"></div>
+      </details>
+    </figure>
+    <p class="bloc__lecture">
+      Un abonné est un <strong>contrat</strong>, pas une personne. Rapportés aux ménages
+      (RGPH, INS), les 4 millions d'abonnés couvrent environ 2 foyers sur 3. L'écart avec les
+      88 % de couverture réseau annoncés pour 2023 mesure une réalité précise : le réseau passe
+      devant des foyers qui ne sont pas raccordés.
+    </p>
+  </section>
+
+  <!-- 6 ------------------------------------------------------------- -->
+  <section class="bloc">
+    <p class="bloc__question">Question 4 — et l'accès universel en 2030 ?</p>
+    <h2>Atteignable, à condition de ne pas relâcher le rythme</h2>
+    <figure class="graphe">
+      <div class="graphe__tete">
+        <p class="graphe__titre">Projection 2024-2030 au rythme de 2023</p>
+        <span class="graphe__unite">millions</span>
+      </div>
+      <div class="legende">
+        <span><i class="puce--ligne puce" style="background:var(--series-1)"></i>Abonnés observés</span>
+        <span><i class="puce--ligne puce" style="background:var(--series-2)"></i>Projection (+401 640/an)</span>
+        <span><i class="puce--ligne puce" style="background:var(--ink-muted)"></i>Ménages estimés (+2,4 %/an)</span>
+      </div>
+      <div class="toile" id="toile-projection">
+        <svg id="g-projection" viewBox="0 0 880 340" role="img"
+             aria-label="Projection du nombre d'abonnés jusqu'en 2030 comparée au nombre de ménages estimés"></svg>
+        <div class="infobulle" id="ib-projection"></div>
+      </div>
+      <details class="tableau"><summary>Voir les données</summary>
+        <div class="tableau__defile" id="t-projection"></div>
+      </details>
+    </figure>
+    <p class="bloc__lecture">
+      Maintenir le rythme record de 2023 mènerait à ≈ 97 % de couverture des ménages en 2030.
+      Le rythme requis pour 100 % est d'environ <strong>432 000 abonnements par an</strong> —
+      sur un segment structurellement plus difficile : habitat dispersé et ménages les plus modestes.
+      Projection volontairement simple, hypothèses affichées, pas un modèle prédictif.
+    </p>
+  </section>
+
+  <!-- Pied ----------------------------------------------------------- -->
+  <section class="pied">
+    <div class="carte">
+      <h3>Décisions méthodologiques</h3>
+      <ul>
+        <li>Pas de temps irrégulier → raisonnement en taux de croissance annuel moyen, jamais en écarts bruts.</li>
+        <li>9 valeurs manquantes sur la colonne PEPT → imputation à 0 (absence structurelle : le programme n'existait pas), traçée par un indicateur dédié.</li>
+        <li>Un chiffre absolu sans dénominateur ne dit rien → rapport aux ménages recensés.</li>
+      </ul>
+    </div>
+    <div class="carte">
+      <h3>Limites assumées</h3>
+      <ul>
+        <li>19 points de mesure : aucune méthode de série temporelle robuste n'est applicable.</li>
+        <li>Concomitance n'est pas causalité — le PEPT coexiste avec le PRONER et des investissements réseau. Aucune contrefactuelle.</li>
+        <li>Un abonné ≠ un ménage ≠ une personne : compteurs collectifs et revente informelle ne sont pas observables.</li>
+        <li>Population 2023 : estimation postérieure au RGPH 2021.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="signature">
+    Analyse et visualisations · Python (pandas, NumPy, Matplotlib) · SQL (SQLite) · tests pytest.
+    Code, requêtes et données reproductibles dans le dépôt du projet.
+  </p>
+
+</div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const D = /*__DONNEES__*/null;
+  if (!D) return;
+
+  const NS = "http://www.w3.org/2000/svg";
+  const nf = new Intl.NumberFormat("fr-FR");
+  const pct = (v, d = 1) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " %";
+  const millions = v => (v / 1e6).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  const el = (tag, attrs = {}, parent = null) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const echelle = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+  const echelleLog = (d0, d1, r0, r1) => {
+    const l0 = Math.log10(d0), l1 = Math.log10(d1);
+    return v => r0 + (Math.log10(v) - l0) / (l1 - l0) * (r1 - r0);
+  };
+
+  /* ---- infobulle partagée -------------------------------------- */
+  function bulle(idToile, idBulle) {
+    const toile = document.getElementById(idToile);
+    const noeud = document.getElementById(idBulle);
+    return {
+      montrer(html, clientX, clientY) {
+        const r = toile.getBoundingClientRect();
+        noeud.innerHTML = html;
+        noeud.style.left = Math.max(70, Math.min(r.width - 70, clientX - r.left)) + "px";
+        noeud.style.top = (clientY - r.top) + "px";
+        noeud.dataset.visible = "true";
+      },
+      cacher() { noeud.dataset.visible = "false"; }
+    };
+  }
+
+  const cle = (couleur, texte) =>
+    `<span class="cle"><i class="puce" style="width:9px;height:9px;background:${couleur}"></i>${texte}</span>`;
+
+  /* ---- table de secours ---------------------------------------- */
+  function table(cible, entetes, corps) {
+    const html = "<table><thead><tr>" + entetes.map(h => `<th>${h}</th>`).join("") +
+      "</tr></thead><tbody>" +
+      corps.map(l => "<tr>" + l.map(c => `<td>${c}</td>`).join("") + "</tr>").join("") +
+      "</tbody></table>";
+    document.getElementById(cible).innerHTML = html;
+  }
+
+  /* =============================================================== */
+  /* Indicateurs                                                      */
+  /* =============================================================== */
+  const K = D.kpi;
+  const derniere = D.serie[D.serie.length - 1];
+  document.getElementById("hero-valeur").textContent = nf.format(K.abonnes_2023);
+  document.getElementById("hero-delta").textContent =
+    `× ${K.facteur_multiplication.toLocaleString("fr-FR")} depuis 1960 (${nf.format(K.abonnes_1960)} abonnés)`;
+  document.getElementById("kpi-rythme").textContent = nf.format(derniere.abonnes_ajoutes_par_an);
+  document.getElementById("kpi-pept").textContent = pct(K.part_pept_2023);
+  document.getElementById("kpi-penetration").textContent = pct(K.taux_penetration_menages_2023_pct, 0);
+
+  /* =============================================================== */
+  /* 1. Trajectoire                                                   */
+  /* =============================================================== */
+  const traj = (() => {
+    const svg = document.getElementById("g-trajectoire");
+    const ib = bulle("toile-trajectoire", "ib-trajectoire");
+    const W = 880, H = 380, M = { t: 26, r: 96, b: 34, l: 62 };
+    const s = D.serie;
+    const x = echelle(1960, 2023, M.l, W - M.r);
+    let mode = "lin";
+
+    function dessiner() {
+      svg.textContent = "";
+      const maxi = 4.6e6;
+      const y = mode === "lin"
+        ? echelle(0, maxi, H - M.b, M.t)
+        : echelleLog(10000, 5e6, H - M.b, M.t);
+      const ticks = mode === "lin"
+        ? [0, 1e6, 2e6, 3e6, 4e6]
+        : [1e4, 1e5, 1e6, 5e6];
+
+      ticks.forEach(t => {
+        el("line", { x1: M.l, x2: W - M.r, y1: y(t), y2: y(t), class: "grille" }, svg);
+        el("text", { x: M.l - 10, y: y(t) + 4, class: "axe", "text-anchor": "end" }, svg)
+          .textContent = mode === "lin"
+            ? (t === 0 ? "0" : millions(t) + " M")
+            : nf.format(t);
+      });
+      [1960, 1980, 2000, 2014, 2023].forEach(a => {
+        el("text", { x: x(a), y: H - M.b + 20, class: "axe", "text-anchor": "middle" }, svg)
+          .textContent = a;
+      });
+      el("line", { x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b, class: "socle" }, svg);
+
+      // repère PEPT
+      el("line", { x1: x(2014), x2: x(2014), y1: M.t, y2: H - M.b, class: "repere" }, svg);
+      el("text", { x: x(2014) + 6, y: M.t + 12, class: "etiq--faible" }, svg)
+        .textContent = "2014 · lancement du PEPT";
+
+      const pts = s.map(d => [x(d.annee), y(d.abonnes_total)]);
+      if (mode === "lin") {
+        const aire = `M${pts[0][0]},${H - M.b}` + pts.map(p => `L${p[0]},${p[1]}`).join("") +
+          `L${pts[pts.length - 1][0]},${H - M.b}Z`;
+        el("path", { d: aire, class: "s1-w" }, svg);
+      }
+      el("path", { d: "M" + pts.map(p => `${p[0]},${p[1]}`).join("L"), class: "s1-l" }, svg);
+      pts.forEach(p => el("circle", { cx: p[0], cy: p[1], r: 4, class: "s1 anneau" }, svg));
+
+      // étiquette directe sur le dernier point uniquement
+      const fin = pts[pts.length - 1];
+      el("text", { x: fin[0] + 10, y: fin[1] - 6, class: "etiq" }, svg)
+        .textContent = nf.format(derniere.abonnes_total);
+      el("text", { x: fin[0] + 10, y: fin[1] + 10, class: "etiq--faible" }, svg)
+        .textContent = "abonnés en 2023";
+
+      const viseur = el("line", { y1: M.t, y2: H - M.b, class: "viseur" }, svg);
+      const zone = el("rect", {
+        x: M.l, y: M.t, width: W - M.r - M.l, height: H - M.b - M.t,
+        fill: "transparent", style: "cursor:crosshair"
+      }, svg);
+
+      const survol = e => {
+        const r = svg.getBoundingClientRect();
+        const vx = (e.clientX - r.left) / r.width * W;
+        let proche = s[0], dmin = Infinity;
+        s.forEach(d => { const dd = Math.abs(x(d.annee) - vx); if (dd < dmin) { dmin = dd; proche = d; } });
+        viseur.setAttribute("x1", x(proche.annee));
+        viseur.setAttribute("x2", x(proche.annee));
+        viseur.style.opacity = 0.5;
+        ib.montrer(
+          `<b>${proche.annee}</b><br>${nf.format(proche.abonnes_total)} abonnés` +
+          (proche.tcam_pct !== null ? `<br><span style="color:var(--ink-muted)">${pct(proche.tcam_pct, 2)}/an depuis le point précédent</span>` : ""),
+          e.clientX, r.top + y(proche.abonnes_total) - 8);
+      };
+      zone.addEventListener("mousemove", survol);
+      zone.addEventListener("mouseleave", () => { ib.cacher(); viseur.style.opacity = 0; });
+    }
+
+    document.querySelectorAll("[data-echelle]").forEach(b => {
+      b.addEventListener("click", () => {
+        mode = b.dataset.echelle;
+        document.querySelectorAll("[data-echelle]").forEach(o =>
+          o.setAttribute("aria-pressed", String(o === b)));
+        dessiner();
+      });
+    });
+
+    table("t-trajectoire",
+      ["Année", "Abonnés", "dont PEPT", "Ajoutés/an", "TCAM"],
+      s.map(d => [d.annee, nf.format(d.abonnes_total),
+        d.abonnes_pept ? nf.format(d.abonnes_pept) : "—",
+        d.abonnes_ajoutes_par_an !== null ? nf.format(d.abonnes_ajoutes_par_an) : "—",
+        d.tcam_pct !== null ? pct(d.tcam_pct, 2) : "—"]));
+
+    return dessiner;
+  })();
+  traj();
+
+  /* =============================================================== */
+  /* 2. Régimes de croissance (barres horizontales)                   */
+  /* =============================================================== */
+  (() => {
+    const svg = document.getElementById("g-regimes");
+    const ib = bulle("toile-regimes", "ib-regimes");
+    const W = 880, M = { t: 14, r: 130, b: 30, l: 110 };
+    const r = D.regimes;
+    const H = M.t + M.b + r.length * 44;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const maxi = Math.max(...r.map(d => d.tcam_pct)) * 1.12;
+    const x = echelle(0, maxi, M.l, W - M.r);
+
+    [0, 5, 10, 15].forEach(t => {
+      if (t > maxi) return;
+      el("line", { x1: x(t), x2: x(t), y1: M.t, y2: H - M.b, class: "grille" }, svg);
+      el("text", { x: x(t), y: H - M.b + 18, class: "axe", "text-anchor": "middle" }, svg)
+        .textContent = t + " %";
+    });
+    el("line", { x1: M.l, x2: M.l, y1: M.t, y2: H - M.b, class: "socle" }, svg);
+
+    r.forEach((d, i) => {
+      const y = M.t + i * 44 + 11, h = 22;
+      const recent = d.periode === "2014-2023";
+      const l = Math.max(2, x(d.tcam_pct) - M.l);
+      const chemin = `M${M.l},${y} H${M.l + l - 4} a4,4 0 0 1 4,4 v${h - 8} a4,4 0 0 1 -4,4 H${M.l} Z`;
+      const barre = el("path", { d: chemin, class: recent ? "s2" : "s1" }, svg);
+      el("text", { x: M.l - 12, y: y + 15, class: "etiq", "text-anchor": "end" }, svg)
+        .textContent = d.periode;
+      el("text", { x: M.l + l + 10, y: y + 15, class: "etiq" }, svg)
+        .textContent = "+" + pct(d.tcam_pct, 1) + "/an";
+      barre.style.cursor = "pointer";
+      barre.addEventListener("mousemove", e => ib.montrer(
+        `<b>${d.periode}</b><br>+${pct(d.tcam_pct, 2)} par an<br>` +
+        `<span style="color:var(--ink-muted)">${nf.format(d.ajoutes_par_an)} abonnés ajoutés par an</span>`,
+        e.clientX, e.clientY));
+      barre.addEventListener("mouseleave", ib.cacher);
+    });
+
+    table("t-regimes", ["Période", "TCAM", "Abonnés ajoutés/an"],
+      r.map(d => [d.periode, pct(d.tcam_pct, 2), nf.format(d.ajoutes_par_an)]));
+  })();
+
+  /* =============================================================== */
+  /* 3. Composition PEPT / hors PEPT (colonnes empilées)              */
+  /* =============================================================== */
+  (() => {
+    const svg = document.getElementById("g-composition");
+    const ib = bulle("toile-composition", "ib-composition");
+    const W = 880, H = 340, M = { t: 24, r: 24, b: 40, l: 62 };
+    const s = D.serie.filter(d => d.annee >= 2013);
+    const maxi = 4.4e6;
+    const y = echelle(0, maxi, H - M.b, M.t);
+    const pas = (W - M.r - M.l) / s.length;
+    const larg = Math.min(24, pas * 0.62);
+
+    [0, 1e6, 2e6, 3e6, 4e6].forEach(t => {
+      el("line", { x1: M.l, x2: W - M.r, y1: y(t), y2: y(t), class: "grille" }, svg);
+      el("text", { x: M.l - 10, y: y(t) + 4, class: "axe", "text-anchor": "end" }, svg)
+        .textContent = t === 0 ? "0" : millions(t);
+    });
+    el("line", { x1: M.l, x2: W - M.r, y1: y(0), y2: y(0), class: "socle" }, svg);
+
+    s.forEach((d, i) => {
+      const cx = M.l + pas * (i + 0.5);
+      const xg = cx - larg / 2;
+      const hHors = y(0) - y(d.abonnes_hors_pept);
+      const hPept = y(0) - y(d.abonnes_pept);
+      // segment bas (classique) : coins carrés au socle
+      el("rect", { x: xg, y: y(d.abonnes_hors_pept), width: larg, height: hHors, class: "s1" }, svg);
+      // segment haut (PEPT) : 2 px d'écart en couleur de surface, extrémité
+      // arrondie en haut seulement (le bas s'appuie sur le segment inférieur)
+      if (hPept > 2) {
+        const yh = y(d.abonnes_total), hb = hPept - 2;
+        el("path", {
+          d: `M${xg},${yh + hb} V${yh + 4} a4,4 0 0 1 4,-4 h${larg - 8} a4,4 0 0 1 4,4 V${yh + hb} Z`,
+          class: "s2"
+        }, svg);
+      }
+      el("text", { x: cx, y: H - M.b + 18, class: "axe", "text-anchor": "middle" }, svg)
+        .textContent = d.annee;
+
+      const zone = el("rect", {
+        x: cx - pas / 2, y: M.t, width: pas, height: H - M.b - M.t,
+        fill: "transparent", style: "cursor:pointer"
+      }, svg);
+      zone.addEventListener("mousemove", e => ib.montrer(
+        `<b>${d.annee}</b> — ${nf.format(d.abonnes_total)} abonnés<br>` +
+        cle("var(--series-2)", `PEPT ${nf.format(d.abonnes_pept)} (${pct(d.part_pept_pct || 0)})`) + "<br>" +
+        cle("var(--series-1)", `Classique ${nf.format(d.abonnes_hors_pept)}`),
+        e.clientX, e.clientY));
+      zone.addEventListener("mouseleave", ib.cacher);
+    });
+
+    // étiquette directe sur la dernière colonne
+    const der = s[s.length - 1];
+    const cxDer = M.l + pas * (s.length - 0.5);
+    el("text", { x: cxDer, y: y(der.abonnes_total) - 10, class: "etiq", "text-anchor": "end" }, svg)
+      .textContent = pct(der.part_pept_pct) + " PEPT";
+
+    table("t-composition", ["Année", "Total", "PEPT", "Classique", "Part PEPT"],
+      s.map(d => [d.annee, nf.format(d.abonnes_total), nf.format(d.abonnes_pept),
+        nf.format(d.abonnes_hors_pept), d.part_pept_pct !== null ? pct(d.part_pept_pct) : "—"]));
+  })();
+
+  /* =============================================================== */
+  /* 4. Rythme annuel (colonnes)                                      */
+  /* =============================================================== */
+  (() => {
+    const svg = document.getElementById("g-rythme");
+    const ib = bulle("toile-rythme", "ib-rythme");
+    const W = 880, H = 320, M = { t: 28, r: 24, b: 40, l: 62 };
+    const s = D.serie.filter(d => d.annee >= 2011);
+    const maxi = 440000;
+    const y = echelle(0, maxi, H - M.b, M.t);
+    const pas = (W - M.r - M.l) / s.length;
+    const larg = Math.min(24, pas * 0.6);
+
+    [0, 100000, 200000, 300000, 400000].forEach(t => {
+      el("line", { x1: M.l, x2: W - M.r, y1: y(t), y2: y(t), class: "grille" }, svg);
+      el("text", { x: M.l - 10, y: y(t) + 4, class: "axe", "text-anchor": "end" }, svg)
+        .textContent = nf.format(t);
+    });
+    el("line", { x1: M.l, x2: W - M.r, y1: y(0), y2: y(0), class: "socle" }, svg);
+
+    s.forEach((d, i) => {
+      const cx = M.l + pas * (i + 0.5);
+      const v = d.abonnes_ajoutes_par_an;
+      const h = y(0) - y(v);
+      const recent = d.annee >= 2014;
+      const xg = cx - larg / 2;
+      const chemin = `M${xg},${y(0)} V${y(v) + 4} a4,4 0 0 1 4,-4 h${larg - 8} a4,4 0 0 1 4,4 V${y(0)} Z`;
+      el("path", { d: chemin, class: recent ? "s2" : "s1" }, svg);
+      el("text", { x: cx, y: H - M.b + 18, class: "axe", "text-anchor": "middle" }, svg)
+        .textContent = d.annee;
+
+      const zone = el("rect", {
+        x: cx - pas / 2, y: M.t, width: pas, height: H - M.b - M.t,
+        fill: "transparent", style: "cursor:pointer"
+      }, svg);
+      zone.addEventListener("mousemove", e => ib.montrer(
+        `<b>${d.annee}</b><br>${nf.format(v)} nouveaux abonnements<br>` +
+        `<span style="color:var(--ink-muted)">soit +${pct(d.tcam_pct, 2)} sur l'année</span>`,
+        e.clientX, e.clientY));
+      zone.addEventListener("mouseleave", ib.cacher);
+    });
+
+    // étiquette directe sur l'année record
+    const record = s.reduce((a, b) => b.abonnes_ajoutes_par_an > a.abonnes_ajoutes_par_an ? b : a);
+    const iRec = s.indexOf(record);
+    el("text", {
+      x: M.l + pas * (iRec + 0.5), y: y(record.abonnes_ajoutes_par_an) - 12,
+      class: "etiq", "text-anchor": "middle"
+    }, svg).textContent = nf.format(record.abonnes_ajoutes_par_an);
+
+    table("t-rythme", ["Année", "Nouveaux abonnements", "Croissance", "Part du PEPT dans le parc"],
+      s.map(d => [d.annee, nf.format(d.abonnes_ajoutes_par_an), pct(d.tcam_pct, 2),
+        d.part_pept_pct !== null ? pct(d.part_pept_pct) : "—"]));
+  })();
+
+  /* =============================================================== */
+  /* 5. Pénétration ménages                                           */
+  /* =============================================================== */
+  (() => {
+    const svg = document.getElementById("g-penetration");
+    const ib = bulle("toile-penetration", "ib-penetration");
+    const W = 880, H = 300, M = { t: 40, r: 190, b: 44, l: 62 };
+    const p = D.penetration;
+    const y = echelle(0, 100, H - M.b, M.t);
+    // Trois catégories seulement : on resserre la bande des barres plutôt que
+    // de les étaler sur toute la largeur de la carte.
+    const bande = Math.min(W - M.r - M.l, 400);
+    const pas = bande / p.length;
+    const larg = 24;
+
+    [0, 25, 50, 75, 100].forEach(t => {
+      el("line", { x1: M.l, x2: W - M.r, y1: y(t), y2: y(t), class: "grille" }, svg);
+      el("text", { x: M.l - 10, y: y(t) + 4, class: "axe", "text-anchor": "end" }, svg)
+        .textContent = t + " %";
+    });
+    el("line", { x1: M.l, x2: W - M.r, y1: y(0), y2: y(0), class: "socle" }, svg);
+
+    // référence : couverture réseau annoncée
+    const yc = y(D.couverture_reseau_2023);
+    el("line", { x1: M.l, x2: W - M.r, y1: yc, y2: yc, class: "repere" }, svg);
+    el("text", { x: W - M.r + 8, y: yc + 4, class: "etiq--faible" }, svg)
+      .textContent = `${D.couverture_reseau_2023} % — couverture réseau`;
+    el("text", { x: W - M.r + 8, y: yc + 20, class: "etiq--faible" }, svg)
+      .textContent = "annoncée en 2023";
+
+    p.forEach((d, i) => {
+      const cx = M.l + pas * (i + 0.5);
+      const v = d.taux_penetration_pct;
+      const xg = cx - larg / 2;
+      const chemin = `M${xg},${y(0)} V${y(v) + 4} a4,4 0 0 1 4,-4 h${larg - 8} a4,4 0 0 1 4,4 V${y(0)} Z`;
+      el("path", { d: chemin, class: "s1" }, svg);
+      el("text", { x: cx, y: y(v) - 12, class: "etiq", "text-anchor": "middle" }, svg)
+        .textContent = pct(v, 0);
+      el("text", { x: cx, y: H - M.b + 20, class: "axe", "text-anchor": "middle" }, svg)
+        .textContent = d.annee;
+
+      const zone = el("rect", {
+        x: cx - pas / 2, y: M.t, width: pas, height: H - M.b - M.t,
+        fill: "transparent", style: "cursor:pointer"
+      }, svg);
+      zone.addEventListener("mousemove", e => ib.montrer(
+        `<b>${d.annee}</b> — ${pct(v)} des ménages<br>` +
+        `${nf.format(d.abonnes_total)} abonnés / ${nf.format(d.menages)} ménages<br>` +
+        `<span style="color:var(--ink-muted)">${d.methode_menages}</span>`,
+        e.clientX, e.clientY));
+      zone.addEventListener("mouseleave", ib.cacher);
+    });
+
+    // écart 2023 : le crochet est tracé juste à droite de la dernière barre,
+    // loin de l'étiquette de la ligne de référence.
+    const der = p[p.length - 1];
+    const cxDer = M.l + pas * (p.length - 0.5);
+    const xb = cxDer + larg / 2 + 18;
+    const yb = y(der.taux_penetration_pct);
+    el("path", {
+      d: `M${xb - 5},${yc} H${xb} V${yb} H${xb - 5}`,
+      fill: "none", stroke: "var(--ink-muted)", "stroke-width": 1
+    }, svg);
+    el("text", { x: xb + 8, y: (yc + yb) / 2 - 4, class: "etiq" }, svg)
+      .textContent = `${Math.round(D.couverture_reseau_2023 - der.taux_penetration_pct)} points`;
+    el("text", { x: xb + 8, y: (yc + yb) / 2 + 12, class: "etiq--faible" }, svg)
+      .textContent = "de ménages couverts";
+    el("text", { x: xb + 8, y: (yc + yb) / 2 + 27, class: "etiq--faible" }, svg)
+      .textContent = "mais non abonnés";
+
+    table("t-penetration", ["Année", "Abonnés", "Ménages", "Pénétration", "Dénominateur"],
+      p.map(d => [d.annee, nf.format(d.abonnes_total), nf.format(d.menages),
+        pct(d.taux_penetration_pct), d.methode_menages]));
+  })();
+
+  /* =============================================================== */
+  /* 6. Projection 2030                                               */
+  /* =============================================================== */
+  (() => {
+    const svg = document.getElementById("g-projection");
+    const ib = bulle("toile-projection", "ib-projection");
+    const W = 880, H = 340, M = { t: 30, r: 118, b: 40, l: 62 };
+    const obs = D.serie.filter(d => d.annee >= 2010);
+    const pr = D.projection;
+    const x = echelle(2010, 2030, M.l, W - M.r);
+    const y = echelle(0, 7.6e6, H - M.b, M.t);
+
+    [0, 2e6, 4e6, 6e6].forEach(t => {
+      el("line", { x1: M.l, x2: W - M.r, y1: y(t), y2: y(t), class: "grille" }, svg);
+      el("text", { x: M.l - 10, y: y(t) + 4, class: "axe", "text-anchor": "end" }, svg)
+        .textContent = t === 0 ? "0" : millions(t);
+    });
+    [2010, 2014, 2018, 2023, 2026, 2030].forEach(a =>
+      el("text", { x: x(a), y: H - M.b + 20, class: "axe", "text-anchor": "middle" }, svg).textContent = a);
+    el("line", { x1: M.l, x2: W - M.r, y1: y(0), y2: y(0), class: "socle" }, svg);
+
+    // zone d'écart entre besoin et projection
+    const aire = "M" + pr.map(d => `${x(d.annee)},${y(d.menages)}`).join("L") +
+      "L" + pr.slice().reverse().map(d => `${x(d.annee)},${y(d.projection)}`).join("L") + "Z";
+    el("path", { d: aire, fill: "var(--series-2-wash)" }, svg);
+
+    el("path", {
+      d: "M" + pr.map(d => `${x(d.annee)},${y(d.menages)}`).join("L"),
+      fill: "none", stroke: "var(--ink-muted)", "stroke-width": 2,
+      "stroke-dasharray": "2 5", "stroke-linecap": "round"
+    }, svg);
+    el("path", {
+      d: "M" + pr.map(d => `${x(d.annee)},${y(d.projection)}`).join("L"),
+      fill: "none", stroke: "var(--series-2)", "stroke-width": 2,
+      "stroke-dasharray": "7 5", "stroke-linecap": "round"
+    }, svg);
+    el("path", {
+      d: "M" + obs.map(d => `${x(d.annee)},${y(d.abonnes_total)}`).join("L"), class: "s1-l"
+    }, svg);
+    obs.forEach(d => el("circle", {
+      cx: x(d.annee), cy: y(d.abonnes_total), r: 4, class: "s1 anneau"
+    }, svg));
+
+    el("line", { x1: x(2023), x2: x(2023), y1: M.t, y2: y(0), class: "repere" }, svg);
+    el("text", { x: x(2023) + 6, y: M.t + 12, class: "etiq--faible" }, svg).textContent = "observé | projeté";
+
+    // Les deux courbes convergent à droite : les étiquettes sont écartées
+    // verticalement de part et d'autre de leur point d'arrivée.
+    const fin = pr[pr.length - 1];
+    const couv = Math.round(fin.projection / fin.menages * 100);
+    el("text", { x: x(2030) + 8, y: y(fin.menages) - 8, class: "etiq--faible" }, svg)
+      .textContent = `${millions(fin.menages)} M ménages`;
+    el("text", { x: x(2030) + 8, y: y(fin.projection) + 18, class: "etiq" }, svg)
+      .textContent = `${couv} % couverts`;
+
+    const viseur = el("line", { y1: M.t, y2: y(0), class: "viseur" }, svg);
+    const zone = el("rect", {
+      x: M.l, y: M.t, width: W - M.r - M.l, height: H - M.b - M.t,
+      fill: "transparent", style: "cursor:crosshair"
+    }, svg);
+    zone.addEventListener("mousemove", e => {
+      const r = svg.getBoundingClientRect();
+      const vx = (e.clientX - r.left) / r.width * W;
+      const annee = Math.round((vx - M.l) / (x(2030) - x(2010)) * 20 + 2010);
+      const o = obs.find(d => d.annee === annee);
+      const p = pr.find(d => d.annee === annee);
+      if (!o && !p) { ib.cacher(); viseur.style.opacity = 0; return; }
+      viseur.setAttribute("x1", x(annee)); viseur.setAttribute("x2", x(annee));
+      viseur.style.opacity = 0.5;
+      let html = `<b>${annee}</b><br>`;
+      if (o) html += cle("var(--series-1)", `${nf.format(o.abonnes_total)} abonnés observés`) + "<br>";
+      if (p && annee > 2023) html += cle("var(--series-2)", `${nf.format(p.projection)} projetés`) + "<br>";
+      if (p) html += cle("var(--ink-muted)", `${nf.format(p.menages)} ménages estimés`);
+      ib.montrer(html, e.clientX, e.clientY);
+    });
+    zone.addEventListener("mouseleave", () => { ib.cacher(); viseur.style.opacity = 0; });
+
+    table("t-projection", ["Année", "Abonnés projetés", "Ménages estimés", "Couverture"],
+      pr.map(d => [d.annee, nf.format(d.projection), nf.format(d.menages),
+        pct(d.projection / d.menages * 100, 0)]));
+  })();
+})();
+</script>
