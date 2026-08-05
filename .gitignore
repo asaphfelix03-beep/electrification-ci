@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Tests / cache
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/
+.idea/
+
+# NOTE : data/processed/, data/electrification_ci.db, figures/, outputs/ et
+# dashboard/index.html sont VOLONTAIREMENT versionnés. Un recruteur doit pouvoir
+# voir les résultats sans exécuter le code.

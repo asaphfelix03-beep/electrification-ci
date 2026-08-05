@@ -1,0 +1,9 @@
+# Normalisation des fins de ligne : le dépôt stocke en LF, quel que soit l'OS
+# de la personne qui contribue.
+* text=auto eol=lf
+
+# Fichiers binaires : jamais de conversion
+*.png binary
+*.pdf binary
+*.db  binary
+*.ipynb text eol=lf

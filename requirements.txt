@@ -1,0 +1,12 @@
+# Analyse de l'électrification de la Côte d'Ivoire (1960-2023)
+# Installation : pip install -r requirements.txt
+
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.8
+
+# Qualité / tests
+pytest>=8.0
+
+# Notebook (optionnel — pour ouvrir notebooks/analyse_electrification_ci.ipynb)
+jupyter>=1.0
