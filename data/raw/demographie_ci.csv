@@ -1,0 +1,4 @@
+annee,population,menages_recenses,taille_menage,nature,source
+2014,22671331,,5.2,recense,INS - RGPH 2014 (population) ; taille de ménage RGPH 2021
+2021,29389150,5616487,5.2,recense,INS - RGPH 2021
+2023,31165650,,5.2,estime,INS - estimation post-RGPH 2021 ; taille de ménage RGPH 2021
