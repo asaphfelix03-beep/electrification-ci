@@ -27,7 +27,9 @@ Deux décisions méthodologiques ont conditionné le reste :
 
 Et une limite que les données imposent : concomitance n'est pas causalité. Le PEPT est déployé en même temps que le PRONER et d'importants investissements réseau. Je n'ai pas de contrefactuelle.
 
-Le détail de la démarche, le code Python et les visualisations sont dans le carrousel.
+Bonus méthodologique : mes tests de non-régression ont attrapé une erreur dans ma propre documentation — j'annonçais 14 valeurs manquantes, il y en a 9. C'est exactement à ça qu'ils servent. Un chiffre publié doit rester vérifiable.
+
+Le détail de la démarche, le code Python, les requêtes SQL et un tableau de bord interactif sont dans le dépôt (lien en commentaire).
 
 Quelle donnée ouverte de votre pays mériterait ce type de regard ?
 
@@ -55,6 +57,7 @@ Quelle donnée ouverte de votre pays mériterait ce type de regard ?
 
 - **Format** : téléverser `carrousel_linkedin_electrification_ci.pdf` en tant que document. LinkedIn le transforme automatiquement en carrousel feuilletable (8 pages, 1080x1080).
 - **Les 3 premières lignes** sont seules visibles avant le « …voir plus » : le hook doit tenir dans cet espace.
-- **Lien GitHub** : à placer en premier commentaire plutôt que dans le post, les publications sans lien sortant étant mieux diffusées.
+- **Lien GitHub** : à placer en premier commentaire plutôt que dans le post, les publications sans lien sortant étant mieux diffusées. Commentaire suggéré :
+  > Le dépôt complet — code Python, requêtes SQL commentées, tests de qualité et tableau de bord interactif : https://github.com/asaphfelix02-gif/electrification-ci
 - **Moment** : mardi-jeudi, 7h-9h ou 12h-13h (heure d'Abidjan).
 - Répondre aux commentaires dans la première heure améliore nettement la portée.
