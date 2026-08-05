@@ -1,0 +1,22 @@
+{
+  "abonnes_1960": 13592,
+  "abonnes_2023": 4048259,
+  "facteur_multiplication": 297.8,
+  "tcam_1960_2023": 9.46,
+  "tcam_1960_1980": 16.13,
+  "tcam_1990_2010": 4.97,
+  "tcam_2010_2014": 4.99,
+  "tcam_2014_2023": 13.3,
+  "tcam_pept_2014_2023": 64.59,
+  "ajout_1960_2013": 1210003,
+  "ajout_2014_2023": 2824664,
+  "rythme_moyen_avant_2014": 22830,
+  "rythme_moyen_apres_2014": 282466,
+  "part_pept_2023": 42.9,
+  "contribution_pept_croissance_pct": 62.9,
+  "croissance_hors_pept_pct": 78.2,
+  "taux_penetration_menages_2023_pct": 67.5,
+  "menages_estimes_2030": 7075751,
+  "abonnes_a_ajouter_par_an_2024_2030": 432498,
+  "ecart_menages_non_abonnes_2030": 216012
+}
