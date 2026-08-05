@@ -12,7 +12,7 @@ Analyse de l'évolution du nombre d'abonnés à l'électricité en Côte d'Ivoir
 63 ans, à partir des données ouvertes du Ministère des Mines, du Pétrole et de
 l'Énergie.
 
-📊 **[Tableau de bord interactif](https://claude.ai/code/artifact/98ba330d-10b1-4857-a987-fa2def035ad6)** ·
+📊 **[Tableau de bord interactif](https://asaphfelix03-beep.github.io/electrification-ci/dashboard/)** ·
 📄 [Carrousel LinkedIn (PDF)](carrousel_linkedin_electrification_ci.pdf) ·
 📓 [Notebook d'analyse](notebooks/analyse_electrification_ci.ipynb) ·
 🧮 [Requêtes SQL commentées](sql/) ·
