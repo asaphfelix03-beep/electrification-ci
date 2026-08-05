@@ -2,7 +2,7 @@
 
 **Que disent réellement 19 lignes de données publiques ?**
 
-[![CI](https://github.com/asaph/electrification-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/asaph/electrification-ci/actions/workflows/ci.yml)
+[![CI](https://github.com/asaphfelix02-gif/electrification-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/asaphfelix02-gif/electrification-ci/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![SQL](https://img.shields.io/badge/SQL-SQLite-003B57)
 ![Tests](https://img.shields.io/badge/tests-24%20pass%C3%A9s-brightgreen)
@@ -157,7 +157,7 @@ FROM abonnes;
 ## Reproduire l'analyse
 
 ```bash
-git clone https://github.com/asaph/electrification-ci.git
+git clone https://github.com/asaphfelix02-gif/electrification-ci.git
 cd electrification-ci
 pip install -r requirements.txt
 
