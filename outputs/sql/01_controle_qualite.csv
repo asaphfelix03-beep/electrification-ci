@@ -1,0 +1,9 @@
+#,controle,attendu,observe,statut
+1,Volumétrie : nombre d'observations,19,19,OK
+2,Couverture temporelle,1960-2023,1960-2023,OK
+3,Unicité de la clé (année),0 doublon,0 doublon(s),OK
+4,Monotonie : le parc d'abonnés ne décroît jamais,0 année en baisse,0 année(s) en baisse,OK
+5,Cohérence : abonnés PEPT <= abonnés totaux,0 violation,0 violation(s),OK
+6,Imputation : aucun abonné PEPT avant le lancement (2014),0 anomalie,0 anomalie(s),OK
+7,Complétude : aucune valeur nulle sur le total,0 valeur nulle,0 valeur(s) nulle(s),OK
+8,"Régularité du pas de temps (constat, non bloquant)",pas irrégulier assumé,"2 pas distincts : 10,1 an(s)",INFO

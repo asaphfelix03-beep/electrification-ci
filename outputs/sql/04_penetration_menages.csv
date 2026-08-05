@@ -1,0 +1,4 @@
+annee,population,menages,denominateur,abonnes,penetration_menages_pct,couverture_reseau_annoncee_pct,ecart_points,menages_couverts_non_abonnes,habitants_par_abonnement
+2014,22671331,4359871,estimé (population / 5.2 pers. par ménage),1315837,30.2,,,,17.2
+2021,29389150,5616487,recensé (RGPH),3254968,58.0,,,,9.0
+2023,31165650,5993394,estimé (population / 5.2 pers. par ménage),4048259,67.5,88.0,20.5,1228646.0,7.7
