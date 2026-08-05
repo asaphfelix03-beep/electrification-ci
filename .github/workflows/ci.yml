@@ -1,0 +1,60 @@
+name: Qualité des données
+
+# La chaîne complète est rejouée à chaque modification : si une figure, un
+# indicateur publié ou une requête cesse d'être reproductible, la CI le dit.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy matplotlib pytest tabulate
+
+      - name: Contrôle qualité de la source
+        run: python src/controle_qualite.py
+
+      - name: Construction de la base SQLite
+        run: python src/build_database.py
+
+      - name: Requêtes analytiques
+        run: python src/run_sql.py
+
+      - name: Analyse et génération des figures
+        run: python src/analyse_abonnes_ci.py
+
+      - name: Tableau de bord
+        run: python src/build_dashboard.py
+
+      - name: Tests de qualité et de non-régression
+        run: pytest -v
+
+      - name: Publier les sorties générées
+        if: matrix.python-version == '3.13'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sorties-analyse
+          path: |
+            figures/
+            outputs/
+            dashboard/index.html
+            data/processed/
