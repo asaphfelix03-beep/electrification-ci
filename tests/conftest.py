@@ -26,6 +26,16 @@ def donnees_brutes() -> pd.DataFrame:
 
 
 @pytest.fixture(scope="session")
+def scenarios() -> pd.DataFrame:
+    """Trajectoires d'accès universel produites par analyse_abonnes_ci.py."""
+    chemin = BASE / "data" / "processed" / "scenarios_acces_universel.csv"
+    if not chemin.exists():
+        subprocess.run([sys.executable, str(BASE / "src" / "analyse_abonnes_ci.py")],
+                       check=True, capture_output=True)
+    return pd.read_csv(chemin)
+
+
+@pytest.fixture(scope="session")
 def cnx(request) -> sqlite3.Connection:
     """Connexion à la base ; la construit si elle n'existe pas encore (utile en CI)."""
     if not DB.exists():

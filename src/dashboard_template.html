@@ -440,6 +440,39 @@
     </p>
   </section>
 
+  <!-- 7 ------------------------------------------------------------- -->
+  <section class="bloc">
+    <p class="bloc__question">La prédiction — 2031 ou 2042 ?</p>
+    <h2>Onze ans séparent la meilleure trajectoire de la moins bonne</h2>
+    <figure class="graphe">
+      <div class="graphe__tete">
+        <p class="graphe__titre">Année d'atteinte de l'accès universel selon le rythme d'abonnement</p>
+        <span class="graphe__unite">% des ménages abonnés</span>
+      </div>
+      <div class="legende" id="legende-scenarios"></div>
+      <div class="toile" id="toile-scenarios">
+        <svg id="g-scenarios" viewBox="0 0 880 340" role="img"
+             aria-label="Trois trajectoires d'accès universel à l'électricité selon le rythme d'abonnement maintenu"></svg>
+        <div class="infobulle" id="ib-scenarios"></div>
+      </div>
+      <figcaption class="bloc__lecture" style="margin-top:0.7rem">
+        Une seule variable change d'une courbe à l'autre : le rythme d'abonnement.
+        Croissance démographique (+2,4 %/an) et taille de ménage (5,2) sont gelées.
+        Ce sont des scénarios, pas des prévisions — aucun intervalle de confiance
+        n'est produit, il serait fictif faute de modèle estimé.
+      </figcaption>
+      <details class="tableau"><summary>Voir les données</summary>
+        <div class="tableau__defile" id="t-scenarios"></div>
+      </details>
+    </figure>
+    <p class="bloc__lecture">
+      La question n'est pas de savoir <em>si</em> l'accès universel sera atteint,
+      mais <strong>à quelle cadence il est tenu</strong>. Un retour au rythme moyen
+      de la décennie repousse l'échéance de onze ans — et le dernier segment est
+      structurellement le plus coûteux : habitat dispersé, ménages les plus modestes.
+    </p>
+  </section>
+
   <!-- Pied ----------------------------------------------------------- -->
   <section class="pied">
     <div class="carte">
@@ -945,6 +978,93 @@
     table("t-projection", ["Année", "Abonnés projetés", "Ménages estimés", "Couverture"],
       pr.map(d => [d.annee, nf.format(d.projection), nf.format(d.menages),
         pct(d.projection / d.menages * 100, 0)]));
+  })();
+
+  /* =============================================================== */
+  /* 7. Trajectoires d'accès universel                                */
+  /* =============================================================== */
+  (() => {
+    const svg = document.getElementById("g-scenarios");
+    const ib = bulle("toile-scenarios", "ib-scenarios");
+    const W = 880, H = 340, M = { t: 42, r: 30, b: 40, l: 62 };
+    const sc = D.scenarios;
+    const abonnes2023 = D.kpi.abonnes_2023;
+
+    // Catégories ordonnées (rythme décroissant) : rampe d'une seule teinte,
+    // jamais trois couleurs arbitraires — la teinte porte l'ordre.
+    const rampe = ["#0A4E6B", "#0F7BA8", "#63B4D6"];
+    const finX = Math.max(...sc.map(s => s.annee_acces_universel)) + 2;
+    const x = echelle(2023, finX, M.l, W - M.r);
+    const y = echelle(62, 104, H - M.b, M.t);
+    const menages = a => D.menages_2023 * Math.pow(1 + D.croissance_pop, a - 2023);
+
+    [70, 80, 90, 100].forEach(t => {
+      el("line", { x1: M.l, x2: W - M.r, y1: y(t), y2: y(t),
+                   class: t === 100 ? "socle" : "grille" }, svg);
+      el("text", { x: M.l - 10, y: y(t) + 4, class: "axe", "text-anchor": "end" }, svg)
+        .textContent = t + " %";
+    });
+    el("text", { x: M.l, y: y(100) - 9, class: "etiq" }, svg)
+      .textContent = "accès universel";
+
+    const courbe = (rythme) => {
+      const pts = [];
+      for (let a = 2023; a <= finX; a += 0.1) {
+        const c = (abonnes2023 + rythme * (a - 2023)) / menages(a) * 100;
+        if (c > 100) break;
+        pts.push([x(a), y(c)]);
+      }
+      return pts;
+    };
+
+    sc.forEach((s, i) => {
+      const pts = courbe(s.rythme_par_an);
+      el("path", {
+        d: "M" + pts.map(p => `${p[0]},${p[1]}`).join("L"),
+        fill: "none", stroke: rampe[i], "stroke-width": 2.5,
+        "stroke-linecap": "round", "stroke-linejoin": "round"
+      }, svg);
+      const fin = pts[pts.length - 1];
+      el("circle", { cx: fin[0], cy: fin[1], r: 5, fill: rampe[i], class: "anneau" }, svg);
+      // 2031 et 2033 sont trop proches : la deuxième étiquette monte d'un cran.
+      el("text", {
+        x: fin[0], y: fin[1] - (i === 1 ? 26 : 12),
+        "text-anchor": "middle", class: "etiq", style: `fill:${rampe[i]};font-size:14px`
+      }, svg).textContent = s.annee_acces_universel;
+    });
+
+    [2025, 2030, 2035, 2040].filter(a => a <= finX).forEach(a =>
+      el("text", { x: x(a), y: H - M.b + 20, class: "axe", "text-anchor": "middle" }, svg)
+        .textContent = a);
+
+    document.getElementById("legende-scenarios").innerHTML = sc.map((s, i) =>
+      `<span><i class="puce puce--ligne" style="background:${rampe[i]}"></i>` +
+      `${s.scenario} — ${nf.format(s.rythme_par_an)}/an</span>`).join("");
+
+    const viseur = el("line", { y1: M.t, y2: H - M.b, class: "viseur" }, svg);
+    const zone = el("rect", {
+      x: M.l, y: M.t, width: W - M.r - M.l, height: H - M.b - M.t,
+      fill: "transparent", style: "cursor:crosshair"
+    }, svg);
+    zone.addEventListener("mousemove", e => {
+      const r = svg.getBoundingClientRect();
+      const vx = (e.clientX - r.left) / r.width * W;
+      const annee = Math.round(2023 + (vx - M.l) / (x(finX) - x(2023)) * (finX - 2023));
+      if (annee < 2023 || annee > finX) return;
+      viseur.setAttribute("x1", x(annee)), viseur.setAttribute("x2", x(annee));
+      viseur.style.opacity = 0.5;
+      const lignes = sc.map((s, i) => {
+        const c = Math.min(100, (abonnes2023 + s.rythme_par_an * (annee - 2023)) / menages(annee) * 100);
+        return cle(rampe[i], `${pct(c, 0)} — ${s.scenario.toLowerCase()}`);
+      }).join("<br>");
+      ib.montrer(`<b>${annee}</b><br>${lignes}`, e.clientX, e.clientY);
+    });
+    zone.addEventListener("mouseleave", () => { ib.cacher(); viseur.style.opacity = 0; });
+
+    table("t-scenarios",
+      ["Scénario", "Rythme annuel", "Couverture en 2030", "Accès universel"],
+      sc.map(s => [s.scenario, nf.format(s.rythme_par_an),
+        pct(s.couverture_2030_pct), s.annee_acces_universel]));
   })();
 })();
 </script>

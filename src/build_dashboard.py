@@ -16,6 +16,8 @@ import json
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from db import DB, connexion  # noqa: E402
 
@@ -94,11 +96,18 @@ def main() -> None:
             ORDER BY p.ordre
         """)
 
+    scenarios = pd.read_csv(
+        BASE / "data" / "processed" / "scenarios_acces_universel.csv"
+    ).to_dict(orient="records")
+
     donnees = {
         "serie": serie,
         "penetration": penetration,
         "regimes": regimes,
         "projection": projection(),
+        "scenarios": scenarios,
+        "menages_2023": round(POP_2023 / TAILLE_MENAGE),
+        "croissance_pop": CROISSANCE_POP,
         "kpi": json.loads(INDICATEURS.read_text(encoding="utf-8")),
         "couverture_reseau_2023": 88.0,
     }

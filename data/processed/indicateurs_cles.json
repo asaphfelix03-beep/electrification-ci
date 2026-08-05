@@ -18,5 +18,9 @@
   "taux_penetration_menages_2023_pct": 67.5,
   "menages_estimes_2030": 7075751,
   "abonnes_a_ajouter_par_an_2024_2030": 432498,
-  "ecart_menages_non_abonnes_2030": 216012
+  "ecart_menages_non_abonnes_2030": 216012,
+  "annee_acces_universel_rythme_record": 2031,
+  "annee_acces_universel_moyenne_5_ans": 2033,
+  "annee_acces_universel_moyenne_decennie": 2042,
+  "ecart_annees_entre_scenarios": 11
 }

@@ -32,6 +32,6 @@ if ($LASTEXITCODE -ne 0) { throw "Des tests ont échoué." }
 Write-Host "`nChaîne complète exécutée avec succès." -ForegroundColor Green
 Write-Host "  · outputs/rapport_qualite.md   contrôle qualité de la source"
 Write-Host "  · outputs/resultats_sql.md     résultats des 5 requêtes"
-Write-Host "  · figures/*.png                7 visualisations"
+Write-Host "  · figures/*.png                8 visualisations"
 Write-Host "  · dashboard/index.html         tableau de bord interactif"
 Write-Host "  · carrousel_linkedin_electrification_ci.pdf"

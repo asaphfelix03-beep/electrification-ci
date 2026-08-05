@@ -174,7 +174,47 @@ class TestIndicateursPublies:
 
 
 # --------------------------------------------------------------------- #
-# 5. Cohérence Python / SQL
+# 5. Trajectoires d'accès universel
+# --------------------------------------------------------------------- #
+class TestScenariosAccesUniversel:
+    """La projection est le seul résultat tourné vers l'avenir : ses propriétés
+    structurelles doivent tenir, sinon la conclusion publiée est fausse."""
+
+    def test_trois_trajectoires(self, scenarios):
+        assert len(scenarios) == 3
+        assert list(scenarios.columns) == [
+            "scenario", "rythme_par_an", "couverture_2030_pct", "annee_acces_universel"]
+
+    def test_un_rythme_plus_fort_avance_la_date(self, scenarios):
+        """Propriété monotone : plus le rythme est élevé, plus l'accès universel
+        est proche. Si ce test tombe, le calcul est faux, pas la donnée."""
+        trie = scenarios.sort_values("rythme_par_an", ascending=False)
+        assert trie["annee_acces_universel"].is_monotonic_increasing
+        assert trie["couverture_2030_pct"].is_monotonic_decreasing
+
+    def test_dates_publiees(self, scenarios):
+        s = scenarios.set_index("scenario")["annee_acces_universel"]
+        assert s["Rythme record de 2023 maintenu"] == 2031
+        assert s["Moyenne de la décennie 2014-2023"] == 2042
+
+    def test_ecart_de_onze_ans(self, scenarios):
+        """Le chiffre qui porte la conclusion du post LinkedIn."""
+        ecart = (scenarios["annee_acces_universel"].max()
+                 - scenarios["annee_acces_universel"].min())
+        assert ecart == 11
+
+    def test_rythmes_coherents_avec_la_serie(self, scenarios, cnx):
+        """Le rythme du scénario « record » doit être celui réellement observé
+        en 2023, pas une valeur saisie à la main."""
+        record = cnx.execute(
+            "SELECT abonnes_ajoutes_par_an FROM v_evolution_annuelle "
+            "WHERE annee = 2023").fetchone()[0]
+        s = scenarios.set_index("scenario")["rythme_par_an"]
+        assert s["Rythme record de 2023 maintenu"] == record
+
+
+# --------------------------------------------------------------------- #
+# 6. Cohérence Python / SQL
 # --------------------------------------------------------------------- #
 def test_python_et_sql_donnent_le_meme_tcam(cnx):
     """Les figures sont produites par pandas, les tableaux par SQL.

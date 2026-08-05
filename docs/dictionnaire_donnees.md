@@ -97,11 +97,12 @@ comparable malgré le pas de temps irrégulier.
 | `data/processed/table_analytique_abonnes_ci.csv` | Table analytique complète (pandas) : 19 lignes × 11 colonnes |
 | `data/processed/indicateurs_cles.json` | 20 indicateurs publiés, réutilisés par le carrousel et le dashboard |
 | `data/processed/penetration_menages.csv` | Table de pénétration (3 lignes) |
+| `data/processed/scenarios_acces_universel.csv` | Trois trajectoires d'accès universel : rythme, couverture 2030, année d'atteinte |
 | `data/electrification_ci.db` | Base analytique SQLite : 2 tables, 2 vues |
 | `outputs/rapport_qualite.md` | Profilage de la source, 7 contrôles d'intégrité, verdict |
 | `outputs/resultats_sql.md` | Résultat des 5 requêtes analytiques, en Markdown |
 | `outputs/sql/*.csv` | Résultat de chaque requête, un fichier par requête |
-| `figures/*.png` | 7 visualisations, 150 dpi |
+| `figures/*.png` | 8 visualisations, 150 dpi |
 | `dashboard/index.html` | Tableau de bord autonome (données injectées depuis la base) |
 
 ## 8. Indicateurs publiés (`indicateurs_cles.json`)
@@ -126,3 +127,20 @@ Chacun est couvert par un test de non-régression dans `tests/`.
 | `menages_estimes_2030` | 7 075 751 | ménages | Projection démographique |
 | `abonnes_a_ajouter_par_an_2024_2030` | 432 498 | contrats/an | Rythme requis pour 100 % en 2030 |
 | `ecart_menages_non_abonnes_2030` | 216 012 | ménages | Ménages restants au rythme de 2023 |
+| `annee_acces_universel_rythme_record` | 2031 | année | Accès universel si le rythme 2023 est maintenu |
+| `annee_acces_universel_moyenne_5_ans` | 2033 | année | Accès universel au rythme moyen 2019-2023 |
+| `annee_acces_universel_moyenne_decennie` | 2042 | année | Accès universel au rythme moyen 2014-2023 |
+| `ecart_annees_entre_scenarios` | 11 | années | Écart entre la meilleure et la moins bonne trajectoire |
+
+## 9. Table `scenarios_acces_universel.csv`
+
+| Colonne | Unité | Description |
+|---|---|---|
+| `scenario` | texte | Libellé de l'hypothèse de rythme |
+| `rythme_par_an` | contrats/an | Nouveaux abonnements annuels supposés constants |
+| `couverture_2030_pct` | % | Part des ménages abonnés atteinte en 2030 |
+| `annee_acces_universel` | année | Première année où le parc d'abonnés rattrape le nombre de ménages projeté |
+
+Hypothèses gelées dans les trois trajectoires : croissance démographique
+**+2,4 %/an** et taille de ménage **5,2**. Seul le rythme d'abonnement varie —
+c'est la seule variable réellement pilotable.

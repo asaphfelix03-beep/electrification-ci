@@ -20,7 +20,7 @@ base:               ## CSV bruts → base SQLite
 sql:                ## Requêtes analytiques → outputs/sql/*.csv + resultats_sql.md
 	$(PYTHON) src/run_sql.py
 
-figures:            ## Table analytique + 7 figures PNG + indicateurs JSON
+figures:            ## Table analytique + 8 figures PNG + indicateurs JSON
 	$(PYTHON) src/analyse_abonnes_ci.py
 
 dashboard:          ## Tableau de bord HTML

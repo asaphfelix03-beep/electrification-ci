@@ -5,7 +5,7 @@
 [![CI](https://github.com/asaphfelix02-gif/electrification-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/asaphfelix02-gif/electrification-ci/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![SQL](https://img.shields.io/badge/SQL-SQLite-003B57)
-![Tests](https://img.shields.io/badge/tests-24%20pass%C3%A9s-brightgreen)
+![Tests](https://img.shields.io/badge/tests-29%20pass%C3%A9s-brightgreen)
 ![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)
 
 Analyse de l'évolution du nombre d'abonnés à l'électricité en Côte d'Ivoire sur
@@ -37,7 +37,7 @@ qu'ignorés.
 1. La croissance des abonnés est-elle régulière, ou existe-t-il des ruptures de régime ?
 2. Quelle part de la croissance récente est attribuable au PEPT ?
 3. Que représentent 4 millions d'abonnés rapportés à la population réelle ?
-4. Le rythme actuel est-il compatible avec l'objectif d'accès universel à l'horizon 2030 ?
+4. En quelle année l'accès universel est-il atteint, selon le rythme d'abonnement tenu ?
 
 ## Trois décisions méthodologiques
 
@@ -97,6 +97,24 @@ couverture des ménages en 2030. Le rythme requis pour 100 % est d'environ
 
 ![Scénario 2030](figures/07_scenario_2030.png)
 
+### 6. La prédiction : onze ans d'écart selon le seul rythme d'abonnement
+
+Toutes les variables non pilotables sont gelées (croissance démographique
++2,4 %/an, taille de ménage 5,2). Seul le rythme d'abonnement varie.
+
+![Trajectoires d'accès universel](figures/08_scenarios_acces_universel.png)
+
+| Trajectoire | Rythme | Couverture 2030 | Accès universel |
+|---|---|---|---|
+| Rythme record de 2023 maintenu | 401 640/an | 96,9 % | **2031** |
+| Moyenne des cinq dernières années | 370 306/an | 93,8 % | **2033** |
+| Moyenne de la décennie 2014-2023 | 282 466/an | 85,2 % | **2042** |
+
+La question n'est pas de savoir *si* l'accès universel sera atteint, mais
+**à quelle cadence il est tenu**. Ce sont des scénarios, pas des prévisions :
+aucun intervalle de confiance n'est produit — il serait fictif, faute de modèle
+statistique estimé.
+
 ## Qualité des données : contrôlée, pas supposée
 
 Le dépôt ne demande pas qu'on lui fasse confiance sur parole.
@@ -121,7 +139,7 @@ LinkedIn, la suite échoue avant que la publication ne devienne fausse.
 ```
 $ pytest -q
 ........................                                    [100%]
-24 passed
+29 passed
 ```
 
 > Ces contrôles ont déjà servi : le test de complétude a révélé que la première
@@ -171,10 +189,10 @@ Ou étape par étape :
 python src/controle_qualite.py    # profilage de la source → outputs/rapport_qualite.md
 python src/build_database.py      # CSV bruts → base SQLite (contraintes vérifiées)
 python src/run_sql.py             # 5 requêtes analytiques → outputs/sql/*.csv
-python src/analyse_abonnes_ci.py  # table analytique + 7 figures + indicateurs JSON
+python src/analyse_abonnes_ci.py  # table analytique + 8 figures + indicateurs JSON
 python src/build_dashboard.py     # tableau de bord HTML autonome
 python src/carrousel_linkedin.py  # carrousel PDF 1080x1080
-pytest -v                         # 24 tests qualité et non-régression
+pytest -v                         # 29 tests qualité et non-régression
 ```
 
 ## Structure du dépôt
@@ -196,9 +214,9 @@ pytest -v                         # 24 tests qualité et non-régression
 │   ├── analyse_abonnes_ci.py      # chaîne pandas : nettoyage → figures
 │   ├── build_dashboard.py         # génération du tableau de bord
 │   └── carrousel_linkedin.py      # carrousel de publication
-├── tests/                         # 24 tests (qualité, contraintes, non-régression)
+├── tests/                         # 29 tests (qualité, contraintes, non-régression)
 ├── outputs/                       # rapport qualité + résultats SQL versionnés
-├── figures/                       # 7 visualisations PNG 150 dpi
+├── figures/                       # 8 visualisations PNG 150 dpi
 ├── dashboard/index.html           # tableau de bord interactif autonome
 ├── notebooks/                     # notebook narratif de l'analyse
 └── docs/
@@ -213,7 +231,7 @@ pytest -v                         # 24 tests qualité et non-régression
 | **SQL** | Modélisation (table de faits + référentiel), contraintes `CHECK`, vues, CTE, fonctions de fenêtrage (`LAG`, `RANK`, moyenne mobile), pivot conditionnel |
 | **Python / pandas** | Nettoyage, imputation tracée, variables dérivées, agrégation par période |
 | **Qualité de données** | Profilage automatisé, contrôles d'intégrité, tests de non-régression sur les indicateurs publiés |
-| **Visualisation** | 7 figures Matplotlib, tableau de bord HTML/SVG accessible (mode sombre, infobulles, tables de secours) |
+| **Visualisation** | 8 figures Matplotlib, tableau de bord HTML/SVG accessible (mode sombre, infobulles, tables de secours) |
 | **Méthode** | Traitement d'un pas de temps irrégulier, choix de dénominateur, distinction concomitance/causalité, hypothèses de projection affichées |
 | **Ingénierie** | Chaîne reproductible (`make` / PowerShell), CI GitHub Actions sur 2 versions de Python, sorties versionnées |
 | **Communication** | Notebook narratif, carrousel LinkedIn, tableau de bord, documentation méthodologique |

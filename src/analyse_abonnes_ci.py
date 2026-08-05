@@ -33,8 +33,12 @@ POP = {2014: 22_671_331, 2021: 29_389_150, 2023: 31_165_650}
 MENAGES_RGPH_2021 = 5_616_487
 CROISSANCE_POP = 0.024       # hypothèse de projection démographique
 
-ENCRE, GRIS, GRILLE = "#1F2933", "#6B7280", "#E7E9EC"
-AMBRE, ARDOISE, ROUGE = "#E8952E", "#2F4858", "#C0392B"
+# Palette commune aux figures, au carrousel et au tableau de bord.
+# Les deux couleurs de série sont validées pour le daltonisme : écart OKLab de
+# 20,7 sous protanopie (seuil retenu : 8), contraste > 3:1 sur fond clair.
+ENCRE, GRIS, GRILLE = "#141A20", "#6B7280", "#E3E2DC"
+AMBRE, ARDOISE, ROUGE = "#C2810F", "#0F7BA8", "#B23A2E"
+AMBRE_SOMBRE = "#8A5B0B"   # variante lisible en texte sur fond clair
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 11,
@@ -137,10 +141,10 @@ def fig1_trajectoire(d):
 
     ax.annotate("2014 : lancement du PEPT\n(Programme Électricité Pour Tous)",
                 xy=(ANNEE_PEPT, 3.0e6), xytext=(1985, 3.0e6), fontsize=9.5,
-                color="#B06A12", va="center",
+                color=AMBRE_SOMBRE, va="center",
                 arrowprops=dict(arrowstyle="->", color=AMBRE, lw=1.2))
     ax.annotate("4 048 259 abonnés\nen 2023", xy=(2023, 4.05e6), xytext=(2010.5, 4.42e6),
-                fontsize=10.5, fontweight="bold", color=ARDOISE,
+                fontsize=10.5, fontweight="bold", color=ENCRE,
                 arrowprops=dict(arrowstyle="->", color=ARDOISE, lw=1))
     ax.annotate("13 592 abonnés en 1960", xy=(1960, 13592), xytext=(1961.5, 6.0e5),
                 fontsize=9, color=GRIS,
@@ -168,7 +172,7 @@ def fig2_regimes(d, k):
     ax.annotate(f"1990-2010\ncroissance ralentie\n(+{k['tcam_1990_2010']:.1f} %/an)".replace(".", ","),
                 xy=(2000, 6.5e4), fontsize=9, color=ROUGE, ha="center")
     ax.annotate(f"2014-2023\nréaccélération\n(+{k['tcam_2014_2023']:.1f} %/an)".replace(".", ","),
-                xy=(2017, 2.2e5), fontsize=9.5, color="#B06A12", ha="center", fontweight="bold")
+                xy=(2017, 2.2e5), fontsize=9.5, color=AMBRE_SOMBRE, ha="center", fontweight="bold")
 
     ax.set_title("Échelle logarithmique : trois régimes de croissance distincts",
                  fontsize=13.5, fontweight="bold", pad=14, loc="left")
@@ -211,11 +215,11 @@ def fig4_rythme(d):
     moy_av = r.loc[r["annee"] < ANNEE_PEPT, "abonnes_ajoutes_par_an"].mean()
     moy_ap = r.loc[r["annee"] >= ANNEE_PEPT, "abonnes_ajoutes_par_an"].mean()
     ax.hlines(moy_av, 2010.5, 2013.5, color=ARDOISE, ls=":", lw=1.8)
-    ax.hlines(moy_ap, 2013.5, 2023.5, color="#B06A12", ls=":", lw=1.8)
+    ax.hlines(moy_ap, 2013.5, 2023.5, color=AMBRE_SOMBRE, ls=":", lw=1.8)
     ax.annotate(f"moyenne 2011-2013\n{moy_av:,.0f}/an".replace(",", " "),
                 xy=(2010.6, 145000), fontsize=9, color=ARDOISE)
     ax.annotate(f"moyenne 2014-2023\n{moy_ap:,.0f}/an".replace(",", " "),
-                xy=(2014.6, 318000), fontsize=10, color="#B06A12", fontweight="bold")
+                xy=(2014.6, 318000), fontsize=10, color=AMBRE_SOMBRE, fontweight="bold")
 
     ax.set_title("Nouveaux abonnés par an : un rythme multiplié par 6 après 2014",
                  fontsize=13.5, fontweight="bold", pad=14, loc="left")
@@ -267,7 +271,7 @@ def fig6_penetration(d):
     ax.bar(x + 0.19, ref["abonnes"], width=0.38, color=AMBRE, label="Abonnés à l'électricité")
     for i, row in ref.iterrows():
         ax.text(i + 0.19, row["abonnes"] + 95000, f"{row['taux_penetration_pct']:.0f} %",
-                ha="center", fontweight="bold", color="#B06A12", fontsize=12)
+                ha="center", fontweight="bold", color=AMBRE_SOMBRE, fontsize=12)
 
     ax.set_xticks(x, [str(a) for a in ref["annee"]], fontsize=12)
     ax.set_ylabel("Effectifs (millions)")
@@ -321,6 +325,96 @@ def fig7_scenario(d, k):
 
 
 # --------------------------------------------------------------------------- #
+# 3 bis. Trajectoires d'accès universel
+# --------------------------------------------------------------------------- #
+def menages_projetes(annee: int) -> float:
+    """Ménages estimés à une année donnée (croissance démographique constante)."""
+    return POP[2023] / TAILLE_MENAGE * (1 + CROISSANCE_POP) ** (annee - 2023)
+
+
+def scenarios_acces_universel(d: pd.DataFrame) -> pd.DataFrame:
+    """En quelle année le parc d'abonnés rattrape-t-il le nombre de ménages ?
+
+    Aucune de ces trois trajectoires n'est « la » prévision. Elles isolent la
+    seule variable réellement pilotable — le rythme d'abonnement — en gelant
+    tout le reste. L'intérêt n'est pas la date, c'est l'écart entre les dates :
+    il mesure ce que coûte un relâchement du rythme.
+    """
+    s = d.set_index("annee")
+    r, abonnes = s["abonnes_ajoutes_par_an"], int(s.loc[2023, "abonnes_total"])
+
+    hypotheses = [
+        ("Rythme record de 2023 maintenu", int(r.loc[2023])),
+        ("Moyenne des cinq dernières années", int(r.loc[2019:2023].mean())),
+        ("Moyenne de la décennie 2014-2023", int(r.loc[2014:2023].mean())),
+    ]
+    lignes = []
+    for nom, rythme in hypotheses:
+        atteinte = next((a for a in range(2024, 2101)
+                         if abonnes + rythme * (a - 2023) >= menages_projetes(a)), None)
+        lignes.append({
+            "scenario": nom,
+            "rythme_par_an": rythme,
+            "couverture_2030_pct": round((abonnes + rythme * 7) / menages_projetes(2030) * 100, 1),
+            "annee_acces_universel": atteinte,
+        })
+    return pd.DataFrame(lignes)
+
+
+def fig8_scenarios(d, sc: pd.DataFrame):
+    s = d.set_index("annee")["abonnes_total"]
+    abonnes_2023 = int(s[2023])
+    # Pas fin : la courbe doit s'arrêter exactement sur son point de
+    # croisement avec les 100 %, pas à l'année entière la plus proche.
+    annees = np.arange(2023, 2046, 0.1)
+    menages = np.array([menages_projetes(a) for a in annees])
+
+    # Catégories ordonnées (du rythme le plus fort au plus faible) : rampe
+    # d'une seule teinte, validée — surtout pas trois couleurs arbitraires.
+    rampe = ["#0A4E6B", "#0F7BA8", "#63B4D6"]
+
+    fig, ax = plt.subplots(figsize=(9, 5.6))
+    ax.axhline(100, color=ENCRE, lw=1.4)
+    ax.text(2023, 101.8, "accès universel", fontsize=9.5, color=ENCRE,
+            fontweight="bold")
+
+    # Les trois courbes convergent vers 100 % : y accrocher des étiquettes de
+    # fin les ferait se chevaucher. La légende est posée dans la bande basse,
+    # restée vide, et chaque courbe garde son année d'arrivée en repère.
+    y_legende = 63
+    for (_, ligne), couleur in zip(sc.iterrows(), rampe):
+        couverture = (abonnes_2023 + ligne["rythme_par_an"] * (annees - 2023)) / menages * 100
+        visible = couverture <= 100
+        croisement = annees[visible][-1]
+        ax.plot(annees[visible], couverture[visible], color=couleur, lw=2.6,
+                solid_capstyle="round")
+        ax.scatter([croisement], [100], color=couleur, s=70, zorder=5,
+                   edgecolor="white", lw=2)
+        ax.annotate(f"{int(ligne['annee_acces_universel'])}", xy=(croisement, 100),
+                    xytext=(croisement, 104), fontsize=12.5,
+                    fontweight="bold", color=couleur, ha="center")
+
+        ax.plot([2023.2, 2024.4], [y_legende] * 2, color=couleur, lw=3.2,
+                solid_capstyle="round")
+        ax.text(2024.9, y_legende, f"{ligne['scenario']} — "
+                f"{ligne['rythme_par_an']:,} abonnements/an".replace(",", " "),
+                fontsize=10, color=ENCRE, va="center")
+        y_legende -= 4.2
+
+    ax.set_title("Onze ans séparent la meilleure trajectoire de la moins bonne",
+                 fontsize=13.5, fontweight="bold", pad=16, loc="left")
+    ax.set_ylabel("Part des ménages abonnés")
+    ax.set_ylim(51, 111), ax.set_xlim(2022.5, 2044)
+    ax.set_yticks([60, 70, 80, 90, 100])
+    ax.set_yticklabels(["60 %", "70 %", "80 %", "90 %", "100 %"])
+    ax.set_xticks(range(2024, 2044, 4))
+    ax.grid(axis="y", color=GRILLE, lw=0.9)
+    signature(ax, "Le rythme d'abonnement est la seule variable qui bouge ; croissance démographique "
+                  "(+2,4 %/an) et taille de ménage (5,2) sont gelées. Scénarios, pas prévisions.")
+    fig.savefig(FIG / "08_scenarios_acces_universel.png"); plt.close(fig)
+
+
+# --------------------------------------------------------------------------- #
 # 4. Exécution
 # --------------------------------------------------------------------------- #
 def main():
@@ -335,6 +429,16 @@ def main():
     fig5_contribution(d, k)
     ref = fig6_penetration(d)
     k["ecart_menages_non_abonnes_2030"] = fig7_scenario(d, k)
+
+    sc = scenarios_acces_universel(d)
+    fig8_scenarios(d, sc)
+    sc.to_csv(PROC / "scenarios_acces_universel.csv", index=False)
+    k["annee_acces_universel_rythme_record"] = int(sc.loc[0, "annee_acces_universel"])
+    k["annee_acces_universel_moyenne_5_ans"] = int(sc.loc[1, "annee_acces_universel"])
+    k["annee_acces_universel_moyenne_decennie"] = int(sc.loc[2, "annee_acces_universel"])
+    k["ecart_annees_entre_scenarios"] = (k["annee_acces_universel_moyenne_decennie"]
+                                         - k["annee_acces_universel_rythme_record"])
+
     ref.to_csv(PROC / "penetration_menages.csv", index=False)
     with open(PROC / "indicateurs_cles.json", "w", encoding="utf-8") as f:
         json.dump(k, f, indent=2, ensure_ascii=False)
