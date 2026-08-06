@@ -95,7 +95,7 @@ comparable malgré le pas de temps irrégulier.
 | Fichier | Contenu |
 |---|---|
 | `data/processed/table_analytique_abonnes_ci.csv` | Table analytique complète (pandas) : 19 lignes × 11 colonnes |
-| `data/processed/indicateurs_cles.json` | 20 indicateurs publiés, réutilisés par le carrousel et le dashboard |
+| `data/processed/indicateurs_cles.json` | 24 indicateurs publiés, réutilisés par le dashboard et les tests |
 | `data/processed/penetration_menages.csv` | Table de pénétration (3 lignes) |
 | `data/processed/scenarios_acces_universel.csv` | Trois trajectoires d'accès universel : rythme, couverture 2030, année d'atteinte |
 | `data/electrification_ci.db` | Base analytique SQLite : 2 tables, 2 vues |

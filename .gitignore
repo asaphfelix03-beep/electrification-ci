@@ -18,6 +18,13 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Matériel de communication — délibérément hors du dépôt.
+# Ce dépôt porte l'analyse, pas sa promotion. Les supports de publication
+# vivent dans ../publication/.
+post_linkedin.md
+carrousel_linkedin*.pdf
+src/carrousel_linkedin.py
+
 # NOTE : data/processed/, data/electrification_ci.db, figures/, outputs/ et
 # dashboard/index.html sont VOLONTAIREMENT versionnés. Un recruteur doit pouvoir
 # voir les résultats sans exécuter le code.

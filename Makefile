@@ -4,9 +4,9 @@
 
 PYTHON ?= python
 
-.PHONY: all install qualite base sql figures dashboard carrousel test clean
+.PHONY: all install qualite base sql figures dashboard test clean
 
-all: qualite base sql figures dashboard carrousel test  ## Chaîne complète
+all: qualite base sql figures dashboard test  ## Chaîne complète
 
 install:            ## Installer les dépendances
 	$(PYTHON) -m pip install -r requirements.txt
@@ -25,9 +25,6 @@ figures:            ## Table analytique + 8 figures PNG + indicateurs JSON
 
 dashboard:          ## Tableau de bord HTML
 	$(PYTHON) src/build_dashboard.py
-
-carrousel:          ## Carrousel LinkedIn (PDF 1080x1080)
-	$(PYTHON) src/carrousel_linkedin.py
 
 test:               ## Tests qualité et non-régression
 	$(PYTHON) -m pytest -q

@@ -12,8 +12,7 @@ $etapes = @(
     @{ Nom = "Construction de la base SQLite"; Script = "src/build_database.py" },
     @{ Nom = "Exécution des requêtes SQL";     Script = "src/run_sql.py" },
     @{ Nom = "Analyse et figures";             Script = "src/analyse_abonnes_ci.py" },
-    @{ Nom = "Tableau de bord HTML";           Script = "src/build_dashboard.py" },
-    @{ Nom = "Carrousel LinkedIn";             Script = "src/carrousel_linkedin.py" }
+    @{ Nom = "Tableau de bord HTML";           Script = "src/build_dashboard.py" }
 )
 
 $i = 1
@@ -34,4 +33,3 @@ Write-Host "  · outputs/rapport_qualite.md   contrôle qualité de la source"
 Write-Host "  · outputs/resultats_sql.md     résultats des 5 requêtes"
 Write-Host "  · figures/*.png                8 visualisations"
 Write-Host "  · dashboard/index.html         tableau de bord interactif"
-Write-Host "  · carrousel_linkedin_electrification_ci.pdf"

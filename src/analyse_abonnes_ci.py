@@ -33,7 +33,7 @@ POP = {2014: 22_671_331, 2021: 29_389_150, 2023: 31_165_650}
 MENAGES_RGPH_2021 = 5_616_487
 CROISSANCE_POP = 0.024       # hypothèse de projection démographique
 
-# Palette commune aux figures, au carrousel et au tableau de bord.
+# Palette commune aux figures et au tableau de bord.
 # Les deux couleurs de série sont validées pour le daltonisme : écart OKLab de
 # 20,7 sous protanopie (seuil retenu : 8), contraste > 3:1 sur fond clair.
 ENCRE, GRIS, GRILLE = "#141A20", "#6B7280", "#E3E2DC"

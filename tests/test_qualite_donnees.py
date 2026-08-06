@@ -2,7 +2,7 @@
 """
 Tests de qualité des données et de non-régression des indicateurs.
 
-Un chiffre publié sur LinkedIn ou dans un rapport doit rester vérifiable.
+Un chiffre publié dans le README ou un rapport doit rester vérifiable.
 Ces tests échouent si une modification du code déplace un indicateur clé :
 c'est le garde-fou qui distingue une analyse d'un fichier de calcul.
 
@@ -110,8 +110,8 @@ class TestBaseChargee:
 # 4. Non-régression des indicateurs publiés
 # --------------------------------------------------------------------- #
 class TestIndicateursPublies:
-    """Chaque valeur ci-dessous est citée dans le README, le post LinkedIn
-    ou le carrousel. Si le code change et qu'un de ces chiffres bouge, le
+    """Chaque valeur ci-dessous est citée dans le README ou la documentation.
+    Si le code change et qu'un de ces chiffres bouge, le
     test échoue avant que la publication ne devienne fausse."""
 
     def test_abonnes_2023(self, cnx):
@@ -198,7 +198,7 @@ class TestScenariosAccesUniversel:
         assert s["Moyenne de la décennie 2014-2023"] == 2042
 
     def test_ecart_de_onze_ans(self, scenarios):
-        """Le chiffre qui porte la conclusion du post LinkedIn."""
+        """Le chiffre qui porte la conclusion de l'analyse."""
         ecart = (scenarios["annee_acces_universel"].max()
                  - scenarios["annee_acces_universel"].min())
         assert ecart == 11

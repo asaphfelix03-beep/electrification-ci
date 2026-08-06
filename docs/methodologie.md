@@ -180,7 +180,7 @@ Trois mécanismes garantissent qu'un chiffre publié reste vérifiable :
 1. **Les contraintes de la base** (`sql/00_schema.sql`) : le chargement échoue si
    une règle métier est violée. La qualité n'est pas vérifiée par confiance.
 2. **Les tests de non-régression** (`tests/`) : chaque chiffre cité dans le
-   README, le post LinkedIn ou le carrousel est couvert par un test. Si une
+   README ou la documentation est couvert par un test. Si une
    modification du code déplace un indicateur, la suite échoue **avant** que la
    publication ne devienne fausse.
 3. **La cohérence Python / SQL** : les figures sont produites par pandas, les

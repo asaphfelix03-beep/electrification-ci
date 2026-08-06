@@ -13,7 +13,6 @@ Analyse de l'évolution du nombre d'abonnés à l'électricité en Côte d'Ivoir
 l'Énergie.
 
 📊 **[Tableau de bord interactif](https://asaphfelix03-beep.github.io/electrification-ci/dashboard/)** ·
-📄 [Carrousel LinkedIn (PDF)](carrousel_linkedin_electrification_ci.pdf) ·
 📓 [Notebook d'analyse](notebooks/analyse_electrification_ci.ipynb) ·
 🧮 [Requêtes SQL commentées](sql/) ·
 📐 [Méthodologie détaillée](docs/methodologie.md)
@@ -133,8 +132,8 @@ CHECK (pept_existe = 1 OR abonnes_pept = 0)        -- aucun abonné PEPT avant 2
 complétude, étendue, régularité du pas de temps, 7 contrôles d'intégrité, verdict.
 
 **3. Chaque chiffre publié est couvert par un test de non-régression.** Si une
-modification du code déplace un indicateur cité dans le README ou le post
-LinkedIn, la suite échoue avant que la publication ne devienne fausse.
+modification du code déplace un indicateur publié, la suite échoue avant
+que la documentation ne devienne fausse.
 
 ```
 $ pytest -q
@@ -191,7 +190,6 @@ python src/build_database.py      # CSV bruts → base SQLite (contraintes véri
 python src/run_sql.py             # 5 requêtes analytiques → outputs/sql/*.csv
 python src/analyse_abonnes_ci.py  # table analytique + 8 figures + indicateurs JSON
 python src/build_dashboard.py     # tableau de bord HTML autonome
-python src/carrousel_linkedin.py  # carrousel PDF 1080x1080
 pytest -v                         # 29 tests qualité et non-régression
 ```
 
@@ -212,8 +210,7 @@ pytest -v                         # 29 tests qualité et non-régression
 │   ├── build_database.py          # chargement CSV → SQLite
 │   ├── run_sql.py                 # exécution des requêtes → CSV + Markdown
 │   ├── analyse_abonnes_ci.py      # chaîne pandas : nettoyage → figures
-│   ├── build_dashboard.py         # génération du tableau de bord
-│   └── carrousel_linkedin.py      # carrousel de publication
+│   └── build_dashboard.py         # génération du tableau de bord
 ├── tests/                         # 29 tests (qualité, contraintes, non-régression)
 ├── outputs/                       # rapport qualité + résultats SQL versionnés
 ├── figures/                       # 8 visualisations PNG 150 dpi
@@ -234,7 +231,7 @@ pytest -v                         # 29 tests qualité et non-régression
 | **Visualisation** | 8 figures Matplotlib, tableau de bord HTML/SVG accessible (mode sombre, infobulles, tables de secours) |
 | **Méthode** | Traitement d'un pas de temps irrégulier, choix de dénominateur, distinction concomitance/causalité, hypothèses de projection affichées |
 | **Ingénierie** | Chaîne reproductible (`make` / PowerShell), CI GitHub Actions sur 2 versions de Python, sorties versionnées |
-| **Communication** | Notebook narratif, carrousel LinkedIn, tableau de bord, documentation méthodologique |
+| **Communication** | Notebook narratif, tableau de bord, documentation méthodologique et dictionnaire de données |
 
 ## Limites
 
